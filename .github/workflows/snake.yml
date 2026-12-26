@@ -1,0 +1,36 @@
+name: Contribution snake
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/snake.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contribution-snake
+  cancel-in-progress: true
+
+jobs:
+  snake:
+    name: Draw the red contribution snake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg?palette=github-light&color_snake=#ff2b3a&color_dots=#ebedf0,#ffc9cd,#ff8a94,#ff2b3a,#8f0d18
+            dist/snake-dark.svg?palette=github-dark&color_snake=#ff2b3a&color_dots=#161b22,#3d0a10,#7a1018,#c4161f,#ff2b3a
+      - uses: crazy-max/ghaction-github-pages@df5cc2bfa78282ded844b354faee141f06b41865 # v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: Update contribution snake
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
